@@ -18,3 +18,11 @@ Sohbet sırasında sana çalışma şeklinle ilgili yeni bir kural veya tercih s
 
 ## 4. Kalıcı Kurallar
 <!-- Sohbet sırasında kalıcı olarak onayladığım yeni kurallar buraya eklenecek -->
+- **Türkçe Commit Standardı ve Otomatik Commit Analizi:** Kullanıcı "commit at" dediğinde proje klasöründeki tüm değişiklikleri (`git status` / `git diff`) tara; değişiklikleri mantıksal gruplara ayırarak aşağıdaki önek standardıyla kısa, Türkçe özetli commit mesajlarını belirle ve uygula:
+  - `ders: <mesaj>` — Ders içi örnek kodlar ve ders notları
+  - `lab: <mesaj>` — Laboratuvar ödevleri ve görev çözümleri
+  - `deneme: <mesaj>` — `Denemeler/` altındaki kişisel pratikler
+  - `egitim: <mesaj>` — `Eğitim/` altındaki çalışma modülleri
+  - `arac: <mesaj>` — `tools/launcher`, `makefile`, `.vscode/` gibi derleme/çalıştırma altyapısı değişiklikleri
+  - `duzen: <mesaj>` — Klasör/dosya isimlendirme, temizlik, `.gitignore` gibi repo düzenlemeleri
+  - `dokuman: <mesaj>` — `README.md`, `GEMINI.md` ve dokümantasyon güncellemeleri
