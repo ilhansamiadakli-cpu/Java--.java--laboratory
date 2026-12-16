@@ -1,1 +1,4 @@
-Classroom ders pdf leri kaynak dosyası
+Classroom ders/lab pdf'leri kaynak dosyasıdır
+res/
+    ders/.pdf*
+    lab/.pdf*
