@@ -146,4 +146,40 @@ class LauncherCoreTest {
         assertEquals(List.of("--flag", "hello world", "single arg", "a b"),
                 ProjectRunner.parseCliArgs("--flag \"hello world\" 'single arg' a\\ b"));
     }
+
+    @Test
+    void resolveTargetByFileFindsExistingAndNewlyAddedFiles(@TempDir Path tempRepo) throws Exception {
+        Path pkgDir = tempRepo.resolve("Ders/Hafta_01/src/okul");
+        Files.createDirectories(pkgDir);
+        Path existingFile = pkgDir.resolve("Demo.java");
+        Files.writeString(existingFile, """
+                package okul;
+                public class Demo {
+                    public static void main(String[] args) {}
+                }
+                """, StandardCharsets.UTF_8);
+
+        ProjectScanner scanner = new ProjectScanner(tempRepo);
+        ProjectRunner runner = new ProjectRunner(tempRepo);
+        scanner.scanAndWriteManifest(false, null);
+
+        TargetEntry found = Main.resolveTargetByFile(scanner, runner, existingFile);
+        assertNotNull(found);
+        assertEquals("okul.Demo", found.getMainClass());
+        assertEquals("Ders/Hafta_01", found.getWorkingDir());
+
+        // Newly added file after manifest was written should trigger automatic rescan
+        Path newFile = pkgDir.resolve("YeniDemo.java");
+        Files.writeString(newFile, """
+                package okul;
+                public class YeniDemo {
+                    public static void main(String[] args) {}
+                }
+                """, StandardCharsets.UTF_8);
+
+        TargetEntry foundNew = Main.resolveTargetByFile(scanner, runner, newFile);
+        assertNotNull(foundNew);
+        assertEquals("okul.YeniDemo", foundNew.getMainClass());
+        assertEquals("Ders/Hafta_01", foundNew.getWorkingDir());
+    }
 }

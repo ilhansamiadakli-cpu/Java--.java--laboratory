@@ -1,5 +1,6 @@
 package io.javalab.launcher;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -8,11 +9,12 @@ import java.util.List;
  * Entry point for Java Laboratory Launcher.
  *
  * Modes:
- *   (no args)                     Launch interactive Lanterna TUI
- *   --sync [--verbose | --quiet]  Scan repository and update target/targets.manifest
- *   --list                        Print discovered targets from manifest
- *   --compile <query>             Compile the top matching target in isolation
- *   --run <query> [-- args...]    Compile and run the top matching target in its project directory
+ *   (no args)                        Launch interactive Lanterna TUI
+ *   --sync [--verbose | --quiet]     Scan repository and update target/targets.manifest
+ *   --list                           Print discovered targets from manifest
+ *   --compile <query>                Compile the top matching target in isolation
+ *   --run <query> [-- args...]       Compile and run the top matching target in its project directory
+ *   --run-file <path> [-- args...]   Compile and run a specific .java file in its project directory
  */
 public final class Main {
 
@@ -87,6 +89,40 @@ public final class Main {
                     int exitCode = runner.runInteractive(target, res.classpath(), progArgs);
                     System.exit(exitCode);
                 }
+                case "--run-file" -> {
+                    if (args.length < 2) {
+                        System.err.println("Kullanim: --run-file <dosya-yolu> [-- arg1 arg2 ...]");
+                        System.exit(2);
+                    }
+                    Path rawPath = Path.of(args[1]);
+                    Path targetFile = (rawPath.isAbsolute() ? rawPath : repoRoot.resolve(rawPath))
+                            .toAbsolutePath()
+                            .normalize();
+                    if (!Files.isRegularFile(targetFile) || !targetFile.getFileName().toString().endsWith(".java")) {
+                        System.err.println("Gecerli bir .java dosyasi bulunamadi: " + targetFile);
+                        System.exit(1);
+                    }
+                    JavaSourceInspector.SourceInfo info = JavaSourceInspector.inspect(targetFile);
+                    if (!info.hasMain()) {
+                        System.err.println("Bu dosyada calistirilabilir main metodu bulunamadi: "
+                                + targetFile.getFileName());
+                        System.exit(1);
+                    }
+                    TargetEntry target = resolveTargetByFile(scanner, runner, targetFile);
+                    if (target == null) {
+                        System.err.println("Dosya icin calistirilabilir hedef bulunamadi: " + targetFile);
+                        System.exit(1);
+                    }
+                    List<String> progArgs = collectProgramArgs(args, 2);
+                    ProjectRunner.CompileResult res = runner.compile(target);
+                    if (!res.success()) {
+                        System.err.println("Derleme hatasi (" + target.getDisplayName() + "):");
+                        System.err.println(res.output());
+                        System.exit(1);
+                    }
+                    int exitCode = runner.runInteractive(target, res.classpath(), progArgs);
+                    System.exit(exitCode);
+                }
                 default -> {
                     System.err.println("Bilinmeyen secenek: " + args[0]);
                     System.exit(2);
@@ -106,6 +142,37 @@ public final class Main {
             targets = scanner.scanAndWriteManifest(false, null).targets();
         }
         return targets;
+    }
+
+    static TargetEntry resolveTargetByFile(ProjectScanner scanner, ProjectRunner runner, Path targetFile)
+            throws Exception {
+        List<TargetEntry> targets = ensureTargets(scanner);
+        for (TargetEntry t : targets) {
+            if (runner.matchesJavaFile(t, targetFile)) {
+                return t;
+            }
+        }
+        // Fallback: rescan repository in case the file was newly added after last manifest sync
+        List<TargetEntry> freshTargets = scanner.scanAndWriteManifest(false, null).targets();
+        for (TargetEntry t : freshTargets) {
+            if (runner.matchesJavaFile(t, targetFile)) {
+                return t;
+            }
+        }
+        return null;
+    }
+
+    private static List<String> collectProgramArgs(String[] args, int startIndex) {
+        List<String> progArgs = new ArrayList<>();
+        boolean collecting = false;
+        for (int i = startIndex; i < args.length; i++) {
+            if (!collecting && "--".equals(args[i])) {
+                collecting = true;
+                continue;
+            }
+            progArgs.add(args[i]);
+        }
+        return progArgs;
     }
 
     private static TargetEntry resolveSingleTarget(ProjectScanner scanner, String query) throws Exception {

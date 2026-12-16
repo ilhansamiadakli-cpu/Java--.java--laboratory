@@ -305,6 +305,23 @@ public final class ProjectRunner {
         return workDir;
     }
 
+    public boolean matchesJavaFile(TargetEntry target, Path javaFile) {
+        if (javaFile == null || !Files.isRegularFile(javaFile)) {
+            return false;
+        }
+        Path sourceRoot = resolveSourceRoot(target);
+        Path mainFile = locateMainJavaFile(sourceRoot, target.getMainClass());
+        if (mainFile == null || !Files.isRegularFile(mainFile)) {
+            return false;
+        }
+        try {
+            return Files.isSameFile(mainFile, javaFile);
+        } catch (IOException e) {
+            return mainFile.toAbsolutePath().normalize()
+                    .equals(javaFile.toAbsolutePath().normalize());
+        }
+    }
+
     public static List<String> parseCliArgs(String rawArgs) {
         List<String> result = new ArrayList<>();
         if (rawArgs == null || rawArgs.isBlank()) {
