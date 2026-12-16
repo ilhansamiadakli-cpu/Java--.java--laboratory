@@ -49,7 +49,7 @@ Denemeler/
 ├── README.md               <-- Kod laboratuvarının genel tanıtımı ve felsefesi
 ├── lazygit.txt             <-- Terminal tabanlı Git yönetimi (Lazygit) hızlı referans kılavuzu
 ├── bin/                    <-- Derlenen .class dosyalarının tutulduğu dizin (gitignore)
-└── SRC/                    <-- Sürekli güncellenen deneme ve alıştırma kodları dizini
+└── src/                    <-- Sürekli güncellenen deneme ve alıştırma kodları dizini
 ```
 
 ---
@@ -60,7 +60,7 @@ Herhangi bir deneme kodunu izole şekilde terminal üzerinden çalıştırmak i�
 
 ```bash
 # 1. Denemeler kaynak klasörüne geçin
-cd Denemeler/SRC
+cd Denemeler/src
 
 # 2. İlgili Java dosyasını derleyin
 javac -d ../bin DosyaAdi.java

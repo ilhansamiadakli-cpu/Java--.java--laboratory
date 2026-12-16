@@ -150,7 +150,7 @@ Proje kök dizinindeki `.vscode/settings.json` dosyasında şu ayar yer aldığ�
 {
   "java.project.outputPath": "bin",
   "java.project.sourcePaths": [
-    "Denemeler/SRC",
+    "Denemeler/src",
     "Nesne_Tabanlı_Programlama_dersi/src",
     "Nesne_Tabanlı_Programlama_dersi/Hafta_04/src"
   ],

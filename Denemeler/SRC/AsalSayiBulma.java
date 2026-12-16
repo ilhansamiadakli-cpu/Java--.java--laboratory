@@ -1,4 +1,4 @@
-public class AsalSayıBulma {
+public class AsalSayiBulma {
     public static void main(String[] args){
         System.out.println("Bir sayı giriniz: ");
         int sayi = new java.util.Scanner(System.in).nextInt();

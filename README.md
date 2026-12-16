@@ -21,7 +21,7 @@ Bu depo; farklı klasör yapılarındaki bağımsız Java kaynak dosyalarını v
 │       └── src/
 ├── Denemeler/                          # Otomatik keşfedilen kategori klasörü
 │   ├── lazygit.txt
-│   └── SRC/
+│   └── src/
 ├── Nesne_Tabanlı_Programlama_dersi/    # Otomatik keşfedilen kategori klasörü
 │   ├── Hafta_01_lab/
 │   ├── Hafta_02_ders/
